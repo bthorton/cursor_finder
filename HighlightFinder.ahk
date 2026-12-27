@@ -31,8 +31,9 @@
 ;    scripts are independent; run either or both.
 ;
 ;  HOW IT FINDS THE CURRENT MATCH (tried in this order)
-;    Google Docs (any browser; see DocsTitles):
-;      Docs draws its own text, so only its highlight colour is looked for:
+;    Google Docs and Google Sheets (any browser; see DocsTitles):
+;      These draw their own text, so only their highlight colour is looked
+;      for (DocsMatchColours), and the "off-screen" warning is never shown:
 ;      after you close Docs' Find box (Esc), Docs selects the current match in
 ;      light blue (DocsMatchColours).
 ;    Firefox:
@@ -113,10 +114,11 @@ ColourTolerance   := 24         ; How far (0-120) a pixel's red/green/blue may d
 BrowserApps       := ["chrome.exe", "msedge.exe", "firefox.exe", "brave.exe"
                     , "vivaldi.exe", "opera.exe"]
                                 ; Programs where the highlight colour is tried first.
-DocsTitles        := ["Google Docs"]
+DocsTitles        := ["Google Docs", "Google Sheets"]
                                 ; Windows whose title contains any of these are web apps
-                                ;   that draw their own text (Google Docs). In them, only
-                                ;   DocsMatchColours below are looked for.
+                                ;   that draw their own text (Google Docs, Sheets). In them, only
+                                ;   DocsMatchColours below are looked for, and the
+                                ;   "off-screen" warning is never shown.
 DocsMatchColours  := ["A6C7FB"]
                                 ; Colours those apps paint the current match, as RRGGBB.
                                 ;   A6C7FB = Google Docs' light blue: after you close its
@@ -520,7 +522,7 @@ FindHighlight(&method) {
     for name in BrowserApps
         if (name = exe)
             isBrowser := true
-    ; Google Docs draws its own text, so the browser's selection and Find colours
+    ; Google Docs and Sheets draw their own text, so the browser's selection and Find colours
     ; say nothing useful there (Firefox reports a hidden text box instead).
     title := "", isDocs := false
     try title := WinGetTitle(hActive)
@@ -1633,7 +1635,7 @@ ValidateSettings() {
         fixes.Push('DocsMatchColours must be a list like ["A6C7FB"]; using that')
     }
     if !(DocsTitles is Array) {
-        DocsTitles := ["Google Docs"]
+        DocsTitles := ["Google Docs", "Google Sheets"]
         fixes.Push('DocsTitles must be a list like ["Google Docs"]; using that')
     }
     if !(BrowserApps is Array) {

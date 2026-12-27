@@ -236,12 +236,13 @@
     <tr><td>Chrome, Edge and Firefox (web pages)</td><td>Chrome 159.0.8154.113, Edge 159.0.4402.78, Firefox 158.0</td><td>In Firefox, see <a href="#trouble">Troubleshooting</a> if it plays the "not found" sound.</td></tr>
     <tr><td>Google Docs, in Chrome, Edge and Firefox</td><td>Web app (Chrome 159.0.8154.113, Edge 159.0.4402.78, Firefox 158.0)</td><td>Press <kbd>Esc</kbd> to close Docs' Find box before double-tapping. See <a href="#trouble">Troubleshooting</a>.</td></tr>
     <tr><td>LibreOffice Writer</td><td>25.2.0.3</td><td>See <a href="#trouble">Troubleshooting</a> if it plays the "not found" sound.</td></tr>
+    <tr><td>Microsoft Word</td><td>Word 2019 (16.0.10417.20251)</td><td></td></tr>
     <tr><td>Notepad</td><td>Windows 10 version</td><td></td></tr>
     <tr><td>WordPad</td><td>Windows 10 version</td><td></td></tr>
   </tbody>
 </table>
 </div>
-<p>It's also designed to work in other browsers based on Chrome (Brave, Vivaldi, Opera) and Microsoft Word, but these haven't been checked yet.</p>
+<p>It's also designed to work in other browsers based on Chrome (Brave, Vivaldi, Opera), but these haven't been checked yet.</p>
 
 <div class="note">
   <p><strong>Works alongside Caret Finder.</strong> Highlight Finder uses the <em>right</em> Shift key. Its companion, Caret Finder, uses the <em>left</em> Shift key to circle the text cursor. You can run either or both.</p>
@@ -441,7 +442,7 @@
     <tr><td><code>MatchColours</code></td><td><code>["FF9632", "38D878"]</code></td><td>A list of colours as <code>"RRGGBB"</code></td><td>The colours browsers paint the <strong>current</strong> match: <code>"FF9632"</code> is the orange used by Chrome and Edge, <code>"38D878"</code> the green used by Firefox. If your browser uses a different colour (themes and dark mode can change it), add it here. The tray option <strong>Show colour under mouse pointer</strong> tells you what to add.</td></tr>
     <tr><td><code>ColourTolerance</code></td><td><code>24</code></td><td>0–120</td><td>How far a pixel's red, green and blue values may differ from a match colour and still count. Bigger finds more, but is more likely to pick up something that isn't a match.</td></tr>
     <tr><td><code>BrowserApps</code></td><td>Chrome, Edge, Firefox, Brave, Vivaldi, Opera</td><td>A list of program files</td><td>Programs where the highlight colour is tried before asking the program for its selection. Example: <code>["chrome.exe", "msedge.exe", "firefox.exe"]</code>.</td></tr>
-    <tr><td><code>DocsTitles</code></td><td><code>["Google Docs"]</code></td><td>A list of words in window titles</td><td>Windows whose title contains any of these are web apps that draw their own text, such as Google Docs. In them, Highlight Finder looks only for the colours in <code>DocsMatchColours</code>.</td></tr>
+    <tr><td><code>DocsTitles</code></td><td><code>["Google Docs", "Google Sheets"]</code></td><td>A list of words in window titles</td><td>Windows whose title contains any of these are web apps that draw their own text, such as Google Docs and Google Sheets. In them, Highlight Finder looks only for the colours in <code>DocsMatchColours</code>, and never shows the "off-screen" warning.</td></tr>
     <tr><td><code>DocsMatchColours</code></td><td><code>["A6C7FB"]</code></td><td>A list of colours as <code>"RRGGBB"</code></td><td>The colour Google Docs uses for the current match. <code>"A6C7FB"</code> is the light blue Docs uses when it selects the match after you close its Find box.</td></tr>
   </tbody>
 </table>
