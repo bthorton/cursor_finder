@@ -205,7 +205,9 @@ if !gFocusHook {
 OnExit(CleanUp)
 
 StartKeyWatcher()
-return
+; (No "return" here: everything below is functions, hotkeys and a class, which
+;  never run by falling through. A "return" here makes AutoHotkey warn that the
+;  class further down "will never execute".)
 
 
 ;==============================================================================
