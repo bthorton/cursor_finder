@@ -31,6 +31,10 @@
 ;    scripts are independent; run either or both.
 ;
 ;  HOW IT FINDS THE CURRENT MATCH (tried in this order)
+;    Google Docs (any browser; see DocsTitles):
+;      Docs draws its own text, so only its highlight colour is looked for:
+;      after you close Docs' Find box (Esc), Docs selects the current match in
+;      light blue (DocsMatchColours).
 ;    Firefox:
 ;      1. Firefox page selection - Firefox's Find selects the current match,
 ;         so the script asks Firefox where the page's selection is.
@@ -62,6 +66,9 @@
 ;      version shows that option, then restart LibreOffice. LibreOffice's
 ;      "Find All" selects every match; the ring then goes round the first
 ;      one it comes to.
+;    * Google Docs: close Docs' Find box (Esc) before double-tapping, so Docs
+;      selects the current match. If it beeps, measure the selection colour with
+;      "Show colour under mouse pointer" and add it to DocsMatchColours.
 ;    * Firefox: make sure "Prevent accessibility services from accessing your
 ;      browser" is NOT ticked (Settings > Privacy & Security > Permissions).
 ;    * Like CaretFinder, it can't look inside windows running as administrator.
@@ -106,6 +113,14 @@ ColourTolerance   := 24         ; How far (0-120) a pixel's red/green/blue may d
 BrowserApps       := ["chrome.exe", "msedge.exe", "firefox.exe", "brave.exe"
                     , "vivaldi.exe", "opera.exe"]
                                 ; Programs where the highlight colour is tried first.
+DocsTitles        := ["Google Docs"]
+                                ; Windows whose title contains any of these are web apps
+                                ;   that draw their own text (Google Docs). In them, only
+                                ;   DocsMatchColours below are looked for.
+DocsMatchColours  := ["A6C7FB"]
+                                ; Colours those apps paint the current match, as RRGGBB.
+                                ;   A6C7FB = Google Docs' light blue: after you close its
+                                ;   Find box, Docs selects the current match in this colour.
 
 NotFoundSound     := A_WinDir "\Media\Windows Exclamation.wav"
                                 ; Sound played when no match is found. Any .wav file works.
@@ -155,6 +170,7 @@ global gRings := [], gAnim := 0
 global gWarn := 0, gWarnShownAt := 0      ; the big "off-screen" warning box
 global gDocCache := Map()                 ; UIA document per window, for one search
 global gTargets := ParseColours(MatchColours)
+global gDocsTargets := ParseColours(DocsMatchColours)
 
 ; Tray icon: "HF" icon kept next to this script (falls back to the standard
 ; AutoHotkey "H" icon if HighlightFinder.ico is missing or can't be loaded).
@@ -504,6 +520,13 @@ FindHighlight(&method) {
     for name in BrowserApps
         if (name = exe)
             isBrowser := true
+    ; Google Docs draws its own text, so the browser's selection and Find colours
+    ; say nothing useful there (Firefox reports a hidden text box instead).
+    title := "", isDocs := false
+    try title := WinGetTitle(hActive)
+    for t in DocsTitles
+        if (t != "" && InStr(title, t))
+            isDocs := true
 
     Dbg("Active window: " WinInfo(hActive))
     for w in DocumentWindows(hActive) {
@@ -516,9 +539,12 @@ FindHighlight(&method) {
         behind := (w != hActive)
         colour := "Highlight colour", uiaSel := "UI Automation selection"
         ia2Sel := "IAccessible2 selection", pageSel := "Firefox page selection"
+        docsColour := "Google Docs highlight colour"
         ; Firefox: the page method already reads Firefox's selection directly, so
         ; the slow IAccessible2 search (about 2 s on a big page) would add nothing.
-        if (exe = "firefox.exe")
+        if isDocs
+            attempts := [docsColour]
+        else if (exe = "firefox.exe")
             attempts := [pageSel, colour, uiaSel]
         else
             attempts := isBrowser ? [colour, uiaSel, ia2Sel] : [uiaSel, ia2Sel, colour]
@@ -528,6 +554,7 @@ FindHighlight(&method) {
                 switch name {
                     case pageSel: r := SelectionFromFirefoxPage(w)
                     case colour: r := MatchFromColour(w)
+                    case docsColour: r := MatchFromColour(w, gDocsTargets)
                     case uiaSel: r := SelectionFromUIA(w, behind)
                     case ia2Sel: r := SelectionFromIA2(w)
                 }
@@ -656,8 +683,10 @@ ParseColours(list) {
     return out
 }
 
-MatchFromColour(hwnd) {
-    if !gTargets.Length
+MatchFromColour(hwnd, targets?) {
+    if !IsSet(targets)
+        targets := gTargets
+    if !targets.Length
         return 0
     if !(reg := ClientRectOnScreen(hwnd))
         return 0
@@ -670,7 +699,7 @@ MatchFromColour(hwnd) {
 
     ; Quick check (built in, fast): which match colours are on screen at all?
     present := []
-    for c in gTargets {
+    for c in targets {
         fx := 0, fy := 0
         found := false
         try found := PixelSearch(&fx, &fy, reg.l, reg.t, reg.r - 1, reg.b - 1, c.v, ColourTolerance)
@@ -734,7 +763,7 @@ BestBlob(cap, colours, scale) {
     best := 0
     for col in colours {
         tr := col.r, tg := col.g, tb := col.b
-        blobs := []
+        blobs := [], shaped := 0
         y := 0
         while (y < H) {
             row := y * W * 4
@@ -755,7 +784,12 @@ BestBlob(cap, colours, scale) {
                         blobs.Push(seen)
                         if (seen.ok && (!best || seen.score > best.score))
                             best := seen
-                        if (blobs.Length >= 40)  ; lots of this colour: give up on it
+                        shaped += seen.ok
+                        ; Lots of text-shaped patches of this colour: it isn't a
+                        ; match colour on this page, so give up on it. Small specks
+                        ; (e.g. the soft edges of light-blue buttons) only count
+                        ; towards the much higher limit, which keeps this quick.
+                        if (shaped >= 40 || blobs.Length >= 400)
                             break 2
                     }
                     x := seen.r                  ; skip past this patch
@@ -1549,6 +1583,7 @@ ValidateSettings() {
          , MatchColours, ColourTolerance, BrowserApps, NotFoundSound, BeepFrequency
          , BeepDuration, ShowMethodTooltip, AllowRunAsAdmin, AppResponseTimeout
          , DebugLog, WarningFontSize, WarningTextColour, WarningBackColour
+         , DocsTitles, DocsMatchColours
     fixes := []
     WarningFontSize   := CheckNumber(WarningFontSize, 8, 72, 24, "WarningFontSize", fixes)
     WarningTextColour := CheckColour(WarningTextColour, "000000", "WarningTextColour", fixes)
@@ -1586,6 +1621,20 @@ ValidateSettings() {
     } else {
         MatchColours := ["FF9632", "38D878"]
         fixes.Push('MatchColours must be a list like ["FF9632", "38D878"]; using that')
+    }
+    if (DocsMatchColours is Array) {
+        good := []
+        for c in DocsMatchColours
+            if (v := CheckColour(c, "", "A DocsMatchColours entry", fixes))
+                good.Push(v)
+        DocsMatchColours := good
+    } else {
+        DocsMatchColours := ["A6C7FB"]
+        fixes.Push('DocsMatchColours must be a list like ["A6C7FB"]; using that')
+    }
+    if !(DocsTitles is Array) {
+        DocsTitles := ["Google Docs"]
+        fixes.Push('DocsTitles must be a list like ["Google Docs"]; using that')
     }
     if !(BrowserApps is Array) {
         BrowserApps := ["chrome.exe", "msedge.exe", "firefox.exe"]
