@@ -201,7 +201,6 @@
     <li><a href="#powertoys">PowerToys Find My Mouse: double-press Ctrl for a spotlight</a></li>
     <li><a href="#configure">How to configure Find My Mouse</a></li>
     <li><a href="#extras">Other PowerToys mouse tools</a></li>
-    <li><a href="#keys">Keys used by all three finders</a></li>
     <li><a href="#trouble">Troubleshooting</a></li>
   </ol>
 </nav>
@@ -322,26 +321,7 @@
 </ul>
 
 <!-- ===================================================================== -->
-<h2 id="keys">6. Keys used by all three finders</h2>
-<p>Each finder uses a different key, so they don't get in each other's way.</p>
-<div class="table-wrap">
-<table>
-  <caption>Which key finds what</caption>
-  <thead>
-    <tr><th scope="col">To find</th><th scope="col">Press</th><th scope="col">Tool</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>The mouse pointer (circles)</td><td><kbd>Ctrl</kbd> once</td><td>Basic Windows setting</td></tr>
-    <tr><td>The mouse pointer (spotlight)</td><td>Left <kbd>Ctrl</kbd> twice</td><td>PowerToys Find My Mouse</td></tr>
-    <tr><td>The text cursor where you're typing</td><td>Left <kbd>Shift</kbd> twice</td><td>Caret Finder</td></tr>
-    <tr><td>The current search match</td><td>Right <kbd>Shift</kbd> twice</td><td>Highlight Finder</td></tr>
-  </tbody>
-</table>
-</div>
-<p>If you use both mouse methods, a double press of left <kbd>Ctrl</kbd> shows the basic circles as well as the spotlight. That's harmless. If you find it distracting, switch the basic setting off (see <a href="#basic">section 2</a>), or set Find My Mouse to <strong>Press Right Control twice</strong>.</p>
-
-<!-- ===================================================================== -->
-<h2 id="trouble">7. Troubleshooting</h2>
+<h2 id="trouble">6. Troubleshooting</h2>
 <details>
   <summary>Nothing happens when I double-press Ctrl</summary>
   <ul>
@@ -365,6 +345,10 @@
     <li>Check the box is still ticked in <strong>Mouse Properties</strong> &rarr; <strong>Pointer Options</strong>. Some mouse software, such as Logitech's, can replace this window or reset the setting.</li>
     <li>Press and release <kbd>Ctrl</kbd> on its own. Holding it, or pressing it with another key, doesn't trigger the circles.</li>
   </ul>
+</details>
+<details>
+  <summary>I see the small circles as well as the spotlight</summary>
+  <p>That happens when both the basic Windows setting and Find My Mouse are on, because a double press of left <kbd>Ctrl</kbd> triggers both. It's harmless. If you find it distracting, switch the basic setting off (see <a href="#basic">section 2</a>), or set Find My Mouse to <strong>Press Right Control twice</strong>.</p>
 </details>
 <details>
   <summary>How do I keep PowerToys up to date?</summary>
