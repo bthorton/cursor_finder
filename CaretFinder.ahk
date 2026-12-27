@@ -22,6 +22,10 @@
 ;      and closes if you say No (see AllowRunAsAdmin in SETTINGS).
 ;    * It only reads the text cursor position. It does not record, store or
 ;      send what you type, and it makes no network connections.
+;    * Method 5 (blink search, see below) briefly copies the picture of the
+;      active window into memory to spot the blinking cursor. The copies are
+;      compared, then thrown away straight after. They are never saved or sent.
+;      Set UseBlinkSearch := false to switch this off.
 ;
 ;  HOW TO INSTALL (no administrator rights needed)
 ;    1. Get AutoHotkey **version 2** from https://www.autohotkey.com
@@ -63,7 +67,11 @@
 ;    2. MSAA caret object (OBJID_CARET)             - many apps incl. browsers.
 ;    3. UI Automation text pattern                  - modern apps, Word, Edge.
 ;    4. IAccessible2 text interface                 - LibreOffice, Firefox.
-;    The first method that gives a sensible position wins.
+;    5. Blinking cursor on screen                   - Google Docs, and other
+;                                                     programs that draw their
+;                                                     own cursor.
+;    The first method that gives a sensible position wins. Method 5 is tried
+;    first for windows named in BlinkFirstForTitles (Google Docs).
 ;
 ;  TROUBLESHOOTING
 ;    * Set ShowMethodTooltip := true (below) to see which method found the
@@ -78,6 +86,10 @@
 ;    * LibreOffice: if it beeps, check Tools > Options > LibreOffice >
 ;      Accessibility and tick "Support assistive technology tools" if your
 ;      version shows that option, then restart LibreOffice.
+;    * Google Docs draws its own cursor, so it's found by watching it blink
+;      (method 5). Keep still for a moment after the double-tap: pressing a key
+;      or clicking during that half-second stops the search. If you've
+;      selected text, there's no blinking cursor to find.
 ;    * Windows doesn't let normal programs read windows that are running "as
 ;      administrator", so the ring can't find the cursor in those (you'll
 ;      hear the not-found sound). This is a Windows safety feature, so leave
@@ -120,6 +132,15 @@ SkipStandardMethodFor := []     ; Program files to skip methods 1-2 for, e.g.
                                 ;   ["soffice.bin", "firefox.exe"]
 ShowMethodTooltip := false      ; true = show which method found the cursor.
 
+UseBlinkSearch    := true       ; true = if no other method works, watch the active
+                                ;   window briefly for a blinking cursor (method 5).
+                                ;   Needed for Google Docs. false = never do this.
+BlinkSearchTime   := 1200       ; Milliseconds to watch for the blink before giving up.
+BlinkFirstForTitles := ["Google Docs"]
+                                ; Windows whose title contains any of these use the
+                                ;   blink search FIRST (their other methods report a
+                                ;   hidden, wrong position). [] = always use it last.
+
 AllowRunAsAdmin   := false      ; false = if started as administrator, ask whether to
                                 ;   carry on and close if you say No. Leave false.
 AppResponseTimeout := 1000      ; Milliseconds to wait for a program to answer before
@@ -157,6 +178,7 @@ IID_UIA_TextPattern2 := "{506A921A-FCC9-409F-B23B-37EB74106872}"
 global gTapLast := 0, gShiftDownAt := 0, gTapSpoiled := false, gIH := 0
 global gRings := [], gAnim := 0
 global gLastFocus := {hwnd: 0, id: 0, child: 0}
+global gInputSeq := 0          ; counts key presses / clicks (lets the blink search stop)
 
 ; Tray icon: "CF" icon kept next to this script (falls back to the standard
 ; AutoHotkey "H" icon if CaretFinder.ico is missing or can't be loaded).
@@ -203,7 +225,8 @@ StartKeyWatcher(*) {
 IsLeftShift(sc) => (sc = 0x2A)           ; scan code of the left Shift key
 
 WatchKeyDown(ih, vk, sc) {
-    global gTapLast, gShiftDownAt, gTapSpoiled
+    global gTapLast, gShiftDownAt, gTapSpoiled, gInputSeq
+    gInputSeq += 1
     ; Any key press starts the fade of a ring that is waiting for one.
     if (IsObject(gAnim) && !gAnim.fadeStart && A_TickCount - gAnim.start >= 150)
         gAnim.fadeStart := A_TickCount
@@ -242,7 +265,8 @@ WatchKeyUp(ih, vk, sc) {
 ~*RButton::
 ~*MButton::
 {
-    global gTapLast := 0
+    global gTapLast := 0, gInputSeq
+    gInputSeq += 1
 }
 
 
@@ -252,6 +276,8 @@ WatchKeyUp(ih, vk, sc) {
 ShowCaretRing() {
     method := ""
     r := FindCaret(&method)
+    if (!r && method = "cancelled")        ; you typed or clicked during the blink search
+        return
     if !r {
         NotFoundAlert()
         if ShowMethodTooltip
@@ -340,17 +366,35 @@ FindCaret(&method) {
         if (name = exe)
             skipStandard := true
 
+    title := ""
+    try title := WinGetTitle(hActive)
+    blinkFirst := false
+    if UseBlinkSearch
+        for t in BlinkFirstForTitles
+            if (t != "" && InStr(title, t))
+                blinkFirst := true
+    seq := gInputSeq
+    blink := ["Blinking cursor on screen", () => CaretFromBlink(hActive, seq)]
+
     attempts := []
+    if blinkFirst
+        attempts.Push(blink)
     if !skipStandard {
         attempts.Push(["Standard Windows caret", () => CaretFromGTI(gti)])
         attempts.Push(["MSAA caret object", () => CaretFromMSAACaret(hFocus)])
     }
     attempts.Push(["UI Automation", () => CaretFromUIA()])
     attempts.Push(["IAccessible2", () => CaretFromIA2(hFocus, hActive)])
+    if (UseBlinkSearch && !blinkFirst)
+        attempts.Push(blink)
 
     for a in attempts {
         r := 0
         try r := a[2]()
+        if (gInputSeq != seq) {           ; a key or click arrived: stop quietly
+            method := "cancelled"
+            return 0
+        }
         if (r && Plausible(r, hActive)) {
             method := a[1]
             return r
@@ -646,6 +690,185 @@ IA2CharBox(text, off) {
     return (IsRect(r) && h > 0) ? r : 0
 }
 
+;---------- 5. Blinking cursor on screen (Google Docs etc.) --------------------
+; Some programs (Google Docs) draw their own cursor and tell accessibility
+; tools about a hidden one instead. This copies the active window's picture a
+; few times over about a second and looks for a thin, upright bar that appears
+; or disappears between copies: that is the cursor blinking. The copies stay
+; in memory and are freed at once. Returns 0 if you press a key or click, or
+; switch windows, while it's looking.
+CaretFromBlink(hActive, seq) {
+    try {
+        WinGetPos(&wx, &wy, &ww, &wh, hActive)
+    } catch {
+        return 0
+    }
+    ; Clip to the desktop (all monitors), so we never ask for pixels off-screen.
+    vx := SysGet(76), vy := SysGet(77), vw := SysGet(78), vh := SysGet(79)
+    x1 := Max(wx, vx), y1 := Max(wy, vy)
+    w := Min(wx + ww, vx + vw) - x1, h := Min(wy + wh, vy + vh) - y1
+    if (w < 16 || h < 16 || w * h > 40000000)
+        return 0
+    first := GrabScreen(x1, y1, w, h)
+    if !first
+        return 0
+    deadline := A_TickCount + BlinkSearchTime
+    while (A_TickCount < deadline) {
+        Sleep(40)                                  ; also lets key presses be noticed
+        if (gInputSeq != seq || WinExist("A") != hActive)
+            return 0
+        frame := GrabScreen(x1, y1, w, h)
+        if !frame
+            return 0
+        bar := FindBlinkBar(first, frame)
+        if IsObject(bar)
+            return {x: x1 + bar.x, y: y1 + bar.y, w: bar.w, h: bar.h}
+        if (bar = -1)                              ; too much changing (scrolling,
+            first := frame                         ;   video): start comparing afresh
+    }
+    return 0
+}
+
+; Copies part of the screen into a 32-bit top-down bitmap in memory.
+; Returns a ScreenShot object (freed automatically) or 0.
+GrabScreen(x, y, w, h) {
+    shot := ScreenShot(x, y, w, h)
+    return shot.bits ? shot : 0
+}
+
+class ScreenShot {
+    hdc := 0
+    hbm := 0
+    old := 0
+    bits := 0
+    w := 0
+    h := 0
+
+    __New(x, y, w, h) {
+        bi := Buffer(40, 0)                        ; BITMAPINFOHEADER
+        NumPut("uint", 40, "int", w, "int", -h, "ushort", 1, "ushort", 32, bi)
+        hdcScreen := DllCall("GetDC", "ptr", 0, "ptr")
+        if !hdcScreen
+            return
+        try {
+            this.hdc := DllCall("CreateCompatibleDC", "ptr", hdcScreen, "ptr")
+            pBits := 0
+            this.hbm := DllCall("CreateDIBSection", "ptr", hdcScreen, "ptr", bi, "uint", 0
+                              , "ptr*", &pBits, "ptr", 0, "uint", 0, "ptr")
+            if (!this.hdc || !this.hbm || !pBits)
+                return
+            this.old := DllCall("SelectObject", "ptr", this.hdc, "ptr", this.hbm, "ptr")
+            ; SRCCOPY without CAPTUREBLT: leaves out layered windows such as
+            ; our own ring and tooltips (and the mouse pointer is never included).
+            if !DllCall("BitBlt", "ptr", this.hdc, "int", 0, "int", 0, "int", w, "int", h
+                      , "ptr", hdcScreen, "int", x, "int", y, "uint", 0x00CC0020)
+                return
+            DllCall("GdiFlush")
+            this.bits := pBits, this.w := w, this.h := h
+        } finally {
+            DllCall("ReleaseDC", "ptr", 0, "ptr", hdcScreen)
+        }
+    }
+
+    __Delete() {
+        if this.hdc {
+            if this.old
+                DllCall("SelectObject", "ptr", this.hdc, "ptr", this.old, "ptr")
+            DllCall("DeleteDC", "ptr", this.hdc)
+        }
+        if this.hbm
+            DllCall("DeleteObject", "ptr", this.hbm)
+        this.bits := 0
+    }
+}
+
+; Compares two same-sized screenshots. Returns {x, y, w, h} of a cursor-like
+; bar that changed, 0 if none, or -1 if too much changed to tell.
+FindBlinkBar(a, b) {
+    static pCmp := 0
+    if !pCmp {
+        hNtdll := DllCall("GetModuleHandle", "str", "ntdll", "ptr")
+        pCmp := hNtdll ? DllCall("GetProcAddress", "ptr", hNtdll, "astr", "RtlCompareMemory", "ptr") : 0
+        if !pCmp
+            return 0
+    }
+    w := a.w, h := a.h
+    if (!a.bits || !b.bits || b.w != w || b.h != h)
+        return 0
+    stride := w * 4
+    if (DllCall(pCmp, "ptr", a.bits, "ptr", b.bits, "uptr", stride * h, "uptr") = stride * h)
+        return 0                                   ; nothing changed at all
+    maxGap := 3                                    ; rows a bar may skip (where the
+                                                   ;   cursor crosses same-coloured text)
+    open := [], done := [], pixelBudget := 150000, groupBudget := 300
+    loop h {
+        y := A_Index - 1
+        pa := a.bits + y * stride, pb := b.bits + y * stride
+        ; Close groups that this row can no longer join.
+        i := open.Length
+        while (i >= 1) {
+            if (open[i].last < y - maxGap - 1)
+                done.Push(open.RemoveAt(i))
+            i--
+        }
+        if (DllCall(pCmp, "ptr", pa, "ptr", pb, "uptr", stride, "uptr") = stride)
+            continue                               ; row unchanged (the usual case)
+        off := 0
+        while (off < stride) {
+            same := DllCall(pCmp, "ptr", pa + off, "ptr", pb + off, "uptr", stride - off, "uptr")
+            off := ((off + same) // 4) * 4         ; start of the first differing pixel
+            if (off >= stride)
+                break
+            sx := off // 4
+            ; Walk along while pixels differ (ignoring the unused alpha byte).
+            while (off < stride
+                   && ((NumGet(pa, off, "uint") ^ NumGet(pb, off, "uint")) & 0xFFFFFF)) {
+                off += 4
+                if (--pixelBudget < 0)
+                    return -1
+            }
+            ex := off // 4 - 1
+            if (ex < sx) {                         ; only the alpha byte differed
+                off += 4
+                continue
+            }
+            ; Join a nearby group from the rows above, or start a new one.
+            joined := 0
+            for g in open {
+                if (g.last >= y - maxGap - 1 && sx <= g.x2 + 1 && ex >= g.x1 - 1) {
+                    g.x1 := Min(g.x1, sx), g.x2 := Max(g.x2, ex), g.last := y
+                    joined := 1
+                    break
+                }
+            }
+            if !joined {
+                if (--groupBudget < 0)
+                    return -1
+                open.Push({x1: sx, x2: ex, top: y, last: y})
+            }
+        }
+    }
+    for g in open
+        done.Push(g)
+    ; A cursor is narrow and upright: at most 10 px wide, 8 to 400 px tall,
+    ; and at least three times as tall as it is wide.
+    bars := []
+    for g in done {
+        bw := g.x2 - g.x1 + 1, bh := g.last - g.top + 1
+        if (bw <= 10 && bh >= 8 && bh <= 400 && bh >= 3 * bw)
+            bars.Push({x: g.x1, y: g.top, w: bw, h: bh})
+    }
+    if !bars.Length
+        return 0
+    if (bars.Length > 3)                           ; too many candidates to choose
+        return -1
+    best := bars[1]
+    for bar in bars
+        if (bar.h > best.h)
+            best := bar
+    return best
+}
+
 ;---------- MSAA helpers -------------------------------------------------------
 GuidBuf(str) {
     buf := Buffer(16)
@@ -882,7 +1105,7 @@ ValidateSettings() {
          , StartRadius, ShrinkTime, StayUntilKeyPress, DisplayTime, FadeTime
          , RingOpacity, DoubleTapTime, MaxTapHold, NotFoundSound, BeepFrequency
          , BeepDuration, SkipStandardMethodFor, ShowMethodTooltip, AllowRunAsAdmin
-         , AppResponseTimeout
+         , AppResponseTimeout, UseBlinkSearch, BlinkSearchTime, BlinkFirstForTitles
     fixes := []
     RingColour        := CheckColour(RingColour, "FF00FF", "RingColour", fixes)
     OutlineColour     := CheckColour(OutlineColour, "000000", "OutlineColour", fixes)
@@ -902,6 +1125,12 @@ ValidateSettings() {
     ShowMethodTooltip := CheckBool(ShowMethodTooltip, false, "ShowMethodTooltip", fixes)
     AllowRunAsAdmin   := CheckBool(AllowRunAsAdmin, false, "AllowRunAsAdmin", fixes)
     AppResponseTimeout := CheckNumber(AppResponseTimeout, 200, 10000, 1000, "AppResponseTimeout", fixes)
+    UseBlinkSearch    := CheckBool(UseBlinkSearch, true, "UseBlinkSearch", fixes)
+    BlinkSearchTime   := CheckNumber(BlinkSearchTime, 300, 5000, 1200, "BlinkSearchTime", fixes)
+    if !(BlinkFirstForTitles is Array) {
+        BlinkFirstForTitles := ["Google Docs"]
+        fixes.Push('BlinkFirstForTitles must be a list like ["Google Docs"]; using that')
+    }
     if (RingThickness >= RingRadius) {
         RingThickness := Max(1, RingRadius // 4)
         fixes.Push("RingThickness must be smaller than RingRadius; using " RingThickness)
