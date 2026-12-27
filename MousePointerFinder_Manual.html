@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mouse Pointer Finder Guide</title>
+<meta name="description" content="How to make Windows circle or spotlight the mouse pointer when you press Ctrl, using the built-in Windows setting or Microsoft PowerToys Find My Mouse.">
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #111111;
+    --muted: #3d3d3d;
+    --accent: #6b5200;
+    --accent-bg: #fff8cc;
+    --border: #6b6b6b;
+    --code-bg: #f1f1f1;
+    --note-bg: #fff6d6;
+    --note-border: #9a7300;
+    --warn-bg: #ffe9e6;
+    --warn-border: #b3261e;
+    --focus: #0b57d0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #111111;
+      --text: #f2f2f2;
+      --muted: #cfcfcf;
+      --accent: #ffe14d;
+      --accent-bg: #2b2610;
+      --border: #a0a0a0;
+      --code-bg: #262626;
+      --note-bg: #2e2810;
+      --note-border: #e0b84a;
+      --warn-bg: #3a1a17;
+      --warn-border: #ff8a80;
+      --focus: #8ab4f8;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #111111;
+    --text: #f2f2f2;
+    --muted: #cfcfcf;
+    --accent: #ffe14d;
+    --accent-bg: #2b2610;
+    --border: #a0a0a0;
+    --code-bg: #262626;
+    --note-bg: #2e2810;
+    --note-border: #e0b84a;
+    --warn-bg: #3a1a17;
+    --warn-border: #ff8a80;
+    --focus: #8ab4f8;
+  }
+
+  * { box-sizing: border-box; }
+  html { font-size: 125%; }               /* 20px base: large by default */
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Times New Roman", Times, serif;
+    line-height: 1.6;
+  }
+  main {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 1rem 16px 4rem;
+  }
+  h1 { font-size: 2rem; line-height: 1.25; margin: 1rem 0 0.25rem; }
+  h2 {
+    font-size: 1.5rem;
+    margin: 2.75rem 0 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 3px solid var(--accent);
+  }
+  h3 { font-size: 1.2rem; margin: 1.75rem 0 0.5rem; }
+  p, li { max-width: 40em; }
+  li { margin: 0.4rem 0; }
+  a { color: var(--accent); text-underline-offset: 0.15em; }
+  a:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .subtitle { font-size: 1.15rem; color: var(--muted); margin-top: 0; margin-bottom: 0.5rem; }
+  .byline { color: var(--muted); margin-top: 0; }
+
+  .skip {
+    position: absolute; left: -9999px; top: 0;
+    background: var(--accent); color: var(--bg);
+    padding: 0.5rem 1rem; font-weight: bold;
+  }
+  .skip:focus { left: 16px; top: 8px; z-index: 10; }
+
+  nav.toc {
+    background: var(--accent-bg);
+    border: 2px solid var(--accent);
+    border-radius: 8px;
+    padding: 0.75rem 1.25rem;
+    margin: 1.5rem 0;
+  }
+  nav.toc h2 { border: 0; margin: 0 0 0.25rem; padding: 0; font-size: 1.2rem; }
+  nav.toc ol { margin: 0; padding-left: 1.5rem; }
+
+  kbd {
+    display: inline-block;
+    font-family: inherit;
+    font-size: 0.95em;
+    font-weight: 600;
+    padding: 0 0.4em;
+    border: 2px solid var(--border);
+    border-bottom-width: 3px;
+    border-radius: 5px;
+    background: var(--code-bg);
+    white-space: nowrap;
+  }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.95em;
+    background: var(--code-bg);
+    padding: 0.05em 0.3em;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+
+  .note, .warn {
+    border-left: 6px solid var(--note-border);
+    background: var(--note-bg);
+    padding: 0.6rem 1rem;
+    margin: 1rem 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .warn { border-left-color: var(--warn-border); background: var(--warn-bg); }
+  .note > :first-child, .warn > :first-child { margin-top: 0; }
+  .note > :last-child, .warn > :last-child { margin-bottom: 0; }
+
+  .alpha {
+    display: inline-block;
+    vertical-align: middle;
+    font-size: 0.45em;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.15em 0.5em;
+    border: 2px solid var(--warn-border);
+    background: var(--warn-bg);
+    border-radius: 4px;
+  }
+
+  .table-wrap { overflow-x: auto; margin: 1rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.45rem 0.6rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--accent-bg); }
+  td code { white-space: nowrap; }
+  caption { text-align: left; font-weight: bold; padding-bottom: 0.4rem; }
+
+  details {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.4rem 1rem;
+    margin: 0.75rem 0;
+  }
+  summary { cursor: pointer; font-weight: 600; padding: 0.2rem 0; }
+
+  @media (max-width: 600px) {
+    html { font-size: 112.5%; }
+    h1 { font-size: 1.7rem; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the guide</a>
+<main id="content">
+
+<h1>Mouse Pointer Finder</h1>
+<p class="subtitle">Two free ways to make Windows circle or spotlight the mouse pointer when you press <kbd>Ctrl</kbd>, so you can find it on the screen.</p>
+<p class="byline">By Ben Horton &middot; <time datetime="2026-12-27">27 December 2026</time></p>
+
+<div class="note" role="note" aria-label="About this guide">
+  <p>Nothing here needs installing from this project. Both methods use tools from Microsoft: one setting built into Windows, and the free Microsoft <strong>PowerToys</strong> app. It goes with <a href="CaretFinder_Manual.html">Caret Finder</a>, which circles the text cursor, and <a href="HighlightFinder_Manual.html">Highlight Finder</a>, which circles the current search match.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ol>
+    <li><a href="#which">Which one to use</a></li>
+    <li><a href="#basic">The basic Windows setting: press Ctrl to show circles</a></li>
+    <li><a href="#powertoys">PowerToys Find My Mouse: double-press Ctrl for a spotlight</a></li>
+    <li><a href="#configure">How to configure Find My Mouse</a></li>
+    <li><a href="#extras">Other PowerToys mouse tools</a></li>
+    <li><a href="#keys">Keys used by all three finders</a></li>
+    <li><a href="#trouble">Troubleshooting</a></li>
+  </ol>
+</nav>
+
+<!-- ===================================================================== -->
+<h2 id="which">1. Which one to use</h2>
+<div class="table-wrap">
+<table>
+  <caption>The two methods compared</caption>
+  <thead>
+    <tr><th scope="col"></th><th scope="col">Basic Windows setting</th><th scope="col">PowerToys Find My Mouse</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">What you press</th><td>Press and release <kbd>Ctrl</kbd> once</td><td>Press left <kbd>Ctrl</kbd> twice quickly (you can change this)</td></tr>
+    <tr><th scope="row">What you see</th><td>Small grey circles that shrink in on the pointer</td><td>The whole screen dims, with a bright spotlight on the pointer that zooms in</td></tr>
+    <tr><th scope="row">How easy to see</th><td>Small and faint; easy to miss with low vision</td><td>Large and high-contrast; hard to miss</td></tr>
+    <tr><th scope="row">Can you change it?</th><td>No: on or off only</td><td>Yes: colours, size, dimming, speed, key</td></tr>
+    <tr><th scope="row">Install needed?</th><td>No, built into Windows</td><td>Yes, PowerToys (free, from Microsoft)</td></tr>
+  </tbody>
+</table>
+</div>
+<p><strong>Recommended:</strong> use PowerToys Find My Mouse. Turn on the basic setting too if you like, as a fallback for when PowerToys isn't running.</p>
+
+<!-- ===================================================================== -->
+<h2 id="basic">2. The basic Windows setting: press Ctrl to show circles</h2>
+<p>Windows 10 and 11 can show a set of shrinking circles around the mouse pointer when you press <kbd>Ctrl</kbd>. It's switched off by default.</p>
+
+<h3>How to switch it on</h3>
+<ol>
+  <li>Press <kbd>Windows</kbd>&nbsp;+&nbsp;<kbd>R</kbd>, type <code>main.cpl</code>, and press <kbd>Enter</kbd>. The <strong>Mouse Properties</strong> window opens.
+    <br>(Or: <strong>Settings</strong> &rarr; <strong>Devices</strong> &rarr; <strong>Mouse</strong> &rarr; <strong>Additional mouse options</strong>. On Windows 11: <strong>Settings</strong> &rarr; <strong>Bluetooth &amp; devices</strong> &rarr; <strong>Mouse</strong> &rarr; <strong>Additional mouse settings</strong>.)</li>
+  <li>Choose the <strong>Pointer Options</strong> tab.</li>
+  <li>At the bottom, tick <strong>Show location of pointer when I press the CTRL key</strong>.</li>
+  <li>Click <strong>OK</strong>.</li>
+</ol>
+
+<h3>How to use it</h3>
+<p>Press and release either <kbd>Ctrl</kbd> key on its own. Circles close in on the pointer for about half a second. Nothing happens if you hold <kbd>Ctrl</kbd> while pressing another key, so shortcuts like <kbd>Ctrl</kbd>&nbsp;+&nbsp;<kbd>C</kbd> work as normal.</p>
+
+<div class="note">
+  <p><strong>Make the pointer itself easier to see.</strong> On the same <strong>Pointer Options</strong> tab, you can tick <strong>Display pointer trails</strong>. In <strong>Settings</strong> &rarr; <strong>Ease of Access</strong> &rarr; <strong>Mouse pointer</strong> (Windows 11: <strong>Accessibility</strong> &rarr; <strong>Mouse pointer and touch</strong>), you can make the pointer larger and change its colour.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="powertoys">3. PowerToys Find My Mouse: double-press Ctrl for a spotlight</h2>
+<p><strong>PowerToys</strong> is a free set of extra tools for Windows, made by Microsoft. One of them, <strong>Find My Mouse</strong>, dims the whole screen and shines a bright spotlight on the pointer when you press the left <kbd>Ctrl</kbd> key twice quickly. It's much easier to see than the basic Windows circles.</p>
+
+<h3>Step 1: install PowerToys</h3>
+<p>PowerToys needs Windows 10 (version 2004 or later) or Windows 11. Choose one of these:</p>
+<ul>
+  <li><strong>Microsoft Store:</strong> open the Microsoft Store app, search for <em>PowerToys</em>, and click <strong>Get</strong> or <strong>Install</strong>.</li>
+  <li><strong>Command line:</strong> press <kbd>Windows</kbd>, type <em>Terminal</em> (or <em>PowerShell</em>), press <kbd>Enter</kbd>, and run:
+    <pre><code>winget install --id Microsoft.PowerToys --source winget</code></pre></li>
+  <li><strong>Download:</strong> from the official page at <a href="https://github.com/microsoft/PowerToys/releases">github.com/microsoft/PowerToys/releases</a>. Pick the file ending <code>x64.exe</code> (most PCs) and run it.</li>
+</ul>
+<div class="note">
+  <p>Only download PowerToys from the Microsoft Store, winget, or Microsoft's own GitHub page above. Copies on other websites may not be genuine.</p>
+</div>
+
+<h3>Step 2: switch on Find My Mouse</h3>
+<ol>
+  <li>Open <strong>PowerToys</strong> from the Start menu. The PowerToys Settings window opens. (If PowerToys is already running, double-click its icon in the system tray, next to the clock.)</li>
+  <li>In the list on the left, choose <strong>Mouse utilities</strong>.</li>
+  <li>Under <strong>Find My Mouse</strong>, turn on <strong>Enable Find My Mouse</strong>.</li>
+  <li>Check <strong>Activation method</strong> is set to <strong>Press Left Control twice</strong>.</li>
+</ol>
+
+<h3>Step 3: make PowerToys start when you sign in</h3>
+<p>Find My Mouse only works while PowerToys is running.</p>
+<ol>
+  <li>In PowerToys Settings, choose <strong>General</strong> at the top of the list on the left.</li>
+  <li>Turn on <strong>Run at startup</strong>.</li>
+</ol>
+<p>PowerToys doesn't need administrator rights for Find My Mouse, so leave <strong>Always run as administrator</strong> off.</p>
+
+<h3>Step 4: use it</h3>
+<ol>
+  <li>Press and release the left <kbd>Ctrl</kbd> key twice, quickly, on its own.</li>
+  <li>The screen dims and a spotlight zooms in on the pointer. Move the mouse and the spotlight follows it.</li>
+  <li>To make it go away, click the mouse or press any key.</li>
+</ol>
+
+<!-- ===================================================================== -->
+<h2 id="configure">4. How to configure Find My Mouse</h2>
+<p>All these are in PowerToys Settings &rarr; <strong>Mouse utilities</strong> &rarr; <strong>Find My Mouse</strong>. Changes take effect straight away.</p>
+<div class="table-wrap">
+<table>
+  <caption>Find My Mouse settings</caption>
+  <thead>
+    <tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Default</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Activation method</strong></td><td>How you trigger it: press left <kbd>Ctrl</kbd> twice, press right <kbd>Ctrl</kbd> twice, shake the mouse, or (in recent versions) a keyboard shortcut you choose.</td><td>Left Ctrl twice</td></tr>
+    <tr><td><strong>Do not activate when Game Mode is on</strong></td><td>Stops it appearing while you play full-screen games.</td><td>On</td></tr>
+    <tr><td><strong>Overlay opacity</strong></td><td>How dark the dimmed part of the screen is. Higher makes the spotlight stand out more.</td><td>50%</td></tr>
+    <tr><td><strong>Background color</strong></td><td>Colour of the dimmed part of the screen.</td><td>Black</td></tr>
+    <tr><td><strong>Spotlight color</strong></td><td>Colour of the ring of light around the pointer.</td><td>White</td></tr>
+    <tr><td><strong>Spotlight radius</strong></td><td>Size of the spotlight, in pixels.</td><td>100</td></tr>
+    <tr><td><strong>Spotlight initial zoom</strong></td><td>How large the spotlight starts before it shrinks onto the pointer. A bigger number gives a more noticeable "zoom in".</td><td>9</td></tr>
+    <tr><td><strong>Animation duration</strong></td><td>How long the zoom-in takes, in milliseconds. 0 turns the animation off.</td><td>500</td></tr>
+    <tr><td><strong>Excluded apps</strong></td><td>Programs where Find My Mouse should never appear. Enter one program name per line, such as <code>notepad.exe</code>.</td><td>None</td></tr>
+  </tbody>
+</table>
+</div>
+<p>If you choose <strong>Shake mouse</strong>, extra settings appear for how far and how fast you have to shake before it triggers.</p>
+
+<div class="note">
+  <p><strong>Tips for low vision:</strong> a larger <strong>Spotlight radius</strong> (150&ndash;200) and higher <strong>Overlay opacity</strong> (70&ndash;80%) make the spotlight easier to spot. A coloured <strong>Spotlight color</strong>, such as yellow, can stand out more than white.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="extras">5. Other PowerToys mouse tools</h2>
+<p>These are on the same <strong>Mouse utilities</strong> page. Each has its own on/off switch and keyboard shortcut. They're optional.</p>
+<ul>
+  <li><strong>Mouse Highlighter</strong> (<kbd>Windows</kbd>&nbsp;+&nbsp;<kbd>Shift</kbd>&nbsp;+&nbsp;<kbd>H</kbd> to turn on and off): shows a coloured circle each time you click, yellow for left and blue for right. Useful to confirm where a click landed.</li>
+  <li><strong>Mouse Pointer Crosshairs</strong> (<kbd>Windows</kbd>&nbsp;+&nbsp;<kbd>Alt</kbd>&nbsp;+&nbsp;<kbd>P</kbd> to turn on and off): draws lines across the whole screen that cross at the pointer, so you can follow them to find it. Stays on until you turn it off.</li>
+  <li><strong>Mouse Jump</strong>: jumps the pointer across large or multiple screens. Less useful for finding the pointer.</li>
+</ul>
+
+<!-- ===================================================================== -->
+<h2 id="keys">6. Keys used by all three finders</h2>
+<p>Each finder uses a different key, so they don't get in each other's way.</p>
+<div class="table-wrap">
+<table>
+  <caption>Which key finds what</caption>
+  <thead>
+    <tr><th scope="col">To find</th><th scope="col">Press</th><th scope="col">Tool</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>The mouse pointer (circles)</td><td><kbd>Ctrl</kbd> once</td><td>Basic Windows setting</td></tr>
+    <tr><td>The mouse pointer (spotlight)</td><td>Left <kbd>Ctrl</kbd> twice</td><td>PowerToys Find My Mouse</td></tr>
+    <tr><td>The text cursor where you're typing</td><td>Left <kbd>Shift</kbd> twice</td><td><a href="CaretFinder_Manual.html">Caret Finder</a></td></tr>
+    <tr><td>The current search match</td><td>Right <kbd>Shift</kbd> twice</td><td><a href="HighlightFinder_Manual.html">Highlight Finder</a></td></tr>
+  </tbody>
+</table>
+</div>
+<p>If you use both mouse methods, a double press of left <kbd>Ctrl</kbd> shows the basic circles as well as the spotlight. That's harmless. If you find it distracting, switch the basic setting off (see <a href="#basic">section 2</a>), or set Find My Mouse to <strong>Press Right Control twice</strong>.</p>
+
+<!-- ===================================================================== -->
+<h2 id="trouble">7. Troubleshooting</h2>
+<details>
+  <summary>Nothing happens when I double-press Ctrl</summary>
+  <ul>
+    <li>Check PowerToys is running: look for its icon in the system tray, next to the clock. You may need to click the <strong>^</strong> arrow to see hidden icons. If it's not there, start PowerToys from the Start menu.</li>
+    <li>Check <strong>Enable Find My Mouse</strong> is on, and which <strong>Activation method</strong> is set (left or right <kbd>Ctrl</kbd>).</li>
+    <li>Press <kbd>Ctrl</kbd> twice fairly quickly, and don't press any other key in between or hold it down.</li>
+    <li>Check the program you're in isn't listed under <strong>Excluded apps</strong>, and that Game Mode isn't on.</li>
+  </ul>
+</details>
+<details>
+  <summary>It doesn't work in one particular program</summary>
+  <p>If that program is running as administrator, PowerToys can't see its key presses unless PowerToys is also running as administrator. Either run the program normally, or in PowerToys Settings &rarr; <strong>General</strong>, choose <strong>Restart PowerToys as administrator</strong>.</p>
+</details>
+<details>
+  <summary>It stopped working after Windows restarted</summary>
+  <p>Turn on <strong>Run at startup</strong> in PowerToys Settings &rarr; <strong>General</strong> (see <a href="#powertoys">Step 3</a>).</p>
+</details>
+<details>
+  <summary>The basic Windows circles don't appear</summary>
+  <ul>
+    <li>Check the box is still ticked in <strong>Mouse Properties</strong> &rarr; <strong>Pointer Options</strong>. Some mouse software, such as Logitech's, can replace this window or reset the setting.</li>
+    <li>Press and release <kbd>Ctrl</kbd> on its own. Holding it, or pressing it with another key, doesn't trigger the circles.</li>
+  </ul>
+</details>
+<details>
+  <summary>How do I keep PowerToys up to date?</summary>
+  <p>In PowerToys Settings &rarr; <strong>General</strong>, click <strong>Check for updates</strong>. If you installed from the Microsoft Store, the Store updates it for you. With winget, run <code>winget upgrade Microsoft.PowerToys</code>.</p>
+</details>
+
+</main>
+</body>
+</html>
