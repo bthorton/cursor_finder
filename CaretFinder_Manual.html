@@ -405,6 +405,9 @@
   <tbody>
     <tr><td><code>SkipStandardMethodFor</code></td><td><code>[]</code></td><td>A list of program files</td><td>If the ring appears in the wrong place in one program, add its file name, e.g. <code>["soffice.bin"]</code> for LibreOffice or <code>["soffice.bin", "firefox.exe"]</code>. Caret Finder then uses the accessibility methods for it instead of the standard Windows caret.</td></tr>
     <tr><td><code>ShowMethodTooltip</code></td><td><code>false</code></td><td><code>true</code> or <code>false</code></td><td><code>true</code> shows a small note saying how the cursor was found. Useful for troubleshooting. Can also be switched from the tray menu.</td></tr>
+    <tr><td><code>UseBlinkSearch</code></td><td><code>true</code></td><td><code>true</code> or <code>false</code></td><td>If no other method finds the cursor, Caret Finder watches the active window for up to a second for a blinking cursor. This is how it works in Google Docs. <code>false</code> switches this off (Google Docs will then play the "not found" sound).</td></tr>
+    <tr><td><code>BlinkSearchTime</code></td><td><code>1200</code></td><td>300–5000 ms</td><td>How long to watch for the blink before giving up. Most cursors blink about twice a second, so don't go below about 700.</td></tr>
+    <tr><td><code>BlinkFirstForTitles</code></td><td><code>["Google Docs"]</code></td><td>A list of words in window titles</td><td>Windows whose title contains any of these are searched for a blinking cursor first, because their other methods report a hidden cursor in the wrong place. Add a name here if the ring lands in the wrong place in a web app that draws its own cursor.</td></tr>
     <tr><td><code>AppResponseTimeout</code></td><td><code>1000</code></td><td>200–10000 ms</td><td>How long to wait for a program to answer before giving up, so a frozen program can't freeze Caret Finder.</td></tr>
     <tr><td><code>AllowRunAsAdmin</code></td><td><code>false</code></td><td><code>true</code> or <code>false</code></td><td>Leave as <code>false</code>. If Caret Finder is started as administrator, it asks whether to close.</td></tr>
   </tbody>
@@ -459,6 +462,10 @@
   <p>In Firefox, open <strong>Settings</strong>, then <strong>Privacy &amp; Security</strong>, then <strong>Permissions</strong>. Make sure <strong>Prevent accessibility services from accessing your browser</strong> is <em>not</em> ticked. The first double-tap after Firefox starts can occasionally fail while Firefox switches its accessibility support on; just try again.</p>
 </details>
 <details>
+  <summary>Google Docs: how it works, and if it plays the "not found" sound</summary>
+  <p>Google Docs draws its own text cursor, so Caret Finder finds it by watching it blink. The ring can take up to about a second to appear. Keep still after the double-tap: pressing a key or clicking during that moment cancels the search quietly. If you've selected some text, there's no blinking cursor, so you'll hear the "not found" sound. This works in any browser.</p>
+</details>
+<details>
   <summary>LibreOffice: it plays the "not found" sound</summary>
   <p>Go to <strong>Tools</strong>, then <strong>Options</strong>, then <strong>LibreOffice</strong>, then <strong>Accessibility</strong>. If your version has <strong>Support assistive technology tools</strong>, tick it and restart LibreOffice.</p>
 </details>
@@ -476,6 +483,7 @@
 <ul>
   <li>Caret Finder only reads <strong>where</strong> the text cursor is. It doesn't record, store or send what you type.</li>
   <li>It watches the keyboard only to notice the left Shift double-tap and the key press that dismisses the ring. It doesn't collect text.</li>
+  <li>For programs such as Google Docs that draw their own cursor, it briefly copies the picture of the active window into memory to spot the cursor blinking. The copies are compared and thrown away at once. They're never saved or sent. Set <code>UseBlinkSearch := false</code> to stop this.</li>
   <li>It makes no network connections and writes no files.</li>
   <li>It needs no administrator rights, to install or to run, and never asks for them.</li>
 </ul>
