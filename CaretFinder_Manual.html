@@ -190,7 +190,7 @@
 <p class="byline">By Ben Horton &middot; <time datetime="2026-11-11">11 November 2026</time></p>
 
 <div class="warn" role="note" aria-label="Beta software">
-  <p><strong>This is beta software.</strong> Caret Finder is still being tested and may not find the cursor in every program. It has been tested in Firefox and WordPad. Testing in LibreOffice Writer and other programs is still in progress. Settings and behaviour may change between versions.<!-- Please report problems on the <a href="https://github.com/bthorton/cursor_finder/issues">GitHub issues page</a>. --></p>
+  <p><strong>This is beta software.</strong> Caret Finder is still being tested and may not find the cursor in every program. See <a href="#works-with">where it's known to work</a>. Testing in other programs is still in progress. Settings and behaviour may change between versions.<!-- Please report problems on the <a href="https://github.com/bthorton/cursor_finder/issues">GitHub issues page</a>. --></p>
 </div>
 
 <div class="note" role="note" aria-label="Disclaimer">
@@ -220,7 +220,21 @@
   <li>If no text cursor can be found, you hear the Windows "Exclamation" sound.</li>
   <li>The ring never takes focus and never blocks typing or clicking. You can keep typing while it's showing.</li>
 </ul>
-<p>It has been tested with WordPad, Firefox and VS Code. It's also designed to work with LibreOffice Writer and most other Windows programs.</p>
+<h3 id="works-with">Where it's known to work</h3>
+<p>Caret Finder has been tried and found to work in these programs, on Windows 10 (version 22H2) with AutoHotkey 2.0.31. The versions are the ones installed when this list was last updated, on <time datetime="2026-12-27">27 December 2026</time>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Program</th><th scope="col">Version</th><th scope="col">Notes</th></tr></thead>
+  <tbody>
+    <tr><td>WordPad</td><td>Windows 10 version</td><td></td></tr>
+    <tr><td>Firefox</td><td>158.0</td><td>See <a href="#trouble">Troubleshooting</a> if it plays the "not found" sound.</td></tr>
+    <tr><td>Google Docs, in Firefox</td><td>Web app</td><td>The ring can take up to about a second to appear. Keep still after the double-tap.</td></tr>
+    <tr><td>Visual Studio Code</td><td>1.151.1</td><td></td></tr>
+    <tr><td>LibreOffice Writer</td><td>25.2.0.3</td><td>Worked in an earlier version of Caret Finder; full testing is still in progress.</td></tr>
+  </tbody>
+</table>
+</div>
+<p>It's designed to work in most other Windows programs too, but they haven't been checked yet. If it plays the "not found" sound, or puts the ring in the wrong place, in a program that isn't listed here, see <a href="#trouble">Troubleshooting</a>.</p>
 
 <!-- ===================================================================== -->
 <h2 id="download">2. How to download</h2>
