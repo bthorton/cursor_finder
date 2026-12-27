@@ -13,7 +13,6 @@ Free tools and guides for Windows that help people with low vision find things o
 | [HighlightFinder_Manual.html](HighlightFinder_Manual.html) | Manual for Highlight Finder: how to install, use and configure it, and the programs it's known to work in. |
 | [HighlightFinder.ico](HighlightFinder.ico) | Highlight Finder's system tray icon. |
 | [MousePointerFinder_Manual.html](MousePointerFinder_Manual.html) | Guide to finding the mouse pointer with tools from Microsoft: the built-in Windows Ctrl setting and PowerToys Find My Mouse. There's no script for this one. |
-| `.gitignore` | Tells Git which files to leave out of the repo, such as personal notes and Office lock files. |
 
 Each `.ico` file must be in the same folder as its `.ahk` script.
 
