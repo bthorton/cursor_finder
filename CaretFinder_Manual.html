@@ -194,7 +194,7 @@
 </div>
 
 <div class="note" role="note" aria-label="Disclaimer">
-  <p><strong>Disclaimer:</strong> Caret Finder is provided free of charge, "as is", without warranty of any kind, express or implied. That includes any warranty that it is fit for a particular purpose or free of errors. You use it at your own risk. The author accepts no liability for any loss or damage arising from its use.</p>
+  <p><strong>Disclaimer:</strong> Caret Finder is provided free of charge, "as is", without warranty of any kind, express or implied. That includes any warranty that it is fit for a particular purpose or free of errors. You use it at your own risk. It may miss or mark the wrong place, so don't rely on it where a mistake could cause injury or serious loss. To the fullest extent the law allows, the author accepts no liability for any loss or damage arising from its use. Nothing here excludes liability that can't legally be excluded. See the <a href="https://github.com/bthorton/cursor_finder/blob/HEAD/LICENSE">MIT License</a>.</p>
 </div>
 
 <nav class="toc" aria-labelledby="toc-heading">
@@ -522,13 +522,7 @@
 </ol>
 
 <h3>How to fix it</h3>
-<p><strong>Easiest:</strong> move the whole folder into your Documents folder. If you set up a Startup shortcut, update its <strong>Target</strong> to the new location (see <a href="#install">Step 3</a>).</p>
-<p><strong>Or</strong> keep the folder where it is and make it changeable only by you. You don't need administrator rights for folders you created yourself. Press <kbd>Windows</kbd>, type <em>Terminal</em>, press <kbd>Enter</kbd>, and run this, replacing the folder path with your own:</p>
-<pre><code>icacls "C:\Documents\Cursor_Finder" /inheritance:r /grant:r "${env:USERNAME}:(OI)(CI)F" "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)RX" "*S-1-5-32-545:(OI)(CI)RX"</code></pre>
-<p>This gives you full control, keeps full access for Windows itself (needed for backups and virus scans), and lets every other account, including other administrator accounts, read and run the files but not change them. Check the result with the steps above.</p>
-<div class="note">
-  <p>Any administrator account can still take ownership of a folder and give itself access back; Windows always allows that. This protects against changes from other people's accounts, but not from someone deliberately overriding it with an administrator account.</p>
-</div>
+<p>Move the whole folder into your Documents folder. If you set up a Startup shortcut, update its <strong>Target</strong> to the new location (see <a href="#install">Step 3</a>).</p>
 
 </main>
 </body>

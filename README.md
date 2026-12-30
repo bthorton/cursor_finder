@@ -2,6 +2,10 @@
 
 Free tools and guides for Windows that help people with low vision find things on the screen. Each one draws a ring or spotlight around something when you tap a key: the text cursor, the current search match or the mouse pointer.
 
+## Disclaimer
+
+This software is provided free of charge, "as is", without warranty of any kind, express or implied. That includes any warranty that it is fit for a particular purpose or free of errors. You use it at your own risk. It may miss or mark the wrong place, so don't rely on it where a mistake could cause injury or serious loss. To the fullest extent the law allows, the author accepts no liability for any loss or damage arising from its use. Nothing here excludes liability that can't legally be excluded. See the MIT License.
+
 ## What's in this repo
 
 | File | What it's for |
@@ -30,6 +34,6 @@ The manuals are HTML pages. GitHub shows their source code rather than the page 
 
 Caret Finder is beta and Highlight Finder is alpha. Both are still being tested, may not work in every program, and their settings may change between versions. Each manual lists the programs where they're known to work.
 
-## Disclaimer
+## Licence
 
-This software is provided free of charge, "as is", without warranty of any kind, express or implied. That includes any warranty that it is fit for a particular purpose or free of errors. You use it at your own risk. The author accepts no liability for any loss or damage arising from its use.
+Released under the [MIT License](LICENSE).

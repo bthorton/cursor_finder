@@ -3,6 +3,10 @@
 ;  CaretFinder.ahk  -  "Find My Mouse", but for the TEXT cursor (caret)
 ;==============================================================================
 ;
+;  Copyright (c) 2026 Ben Horton. MIT License (see the LICENSE file).
+;  Provided "as is", without warranty of any kind. Use at your own risk.
+;  https://github.com/bthorton/cursor_finder
+;
 ;  WHAT IT DOES
 ;    Double-tap the LEFT Shift key and a ring appears around the text cursor
 ;    in the document you are typing in. It starts large, shrinks onto the cursor

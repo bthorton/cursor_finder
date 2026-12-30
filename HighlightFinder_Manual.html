@@ -194,7 +194,7 @@
 </div>
 
 <div class="note" role="note" aria-label="Disclaimer">
-  <p><strong>Disclaimer:</strong> Highlight Finder is provided free of charge, "as is", without warranty of any kind, express or implied. That includes any warranty that it is fit for a particular purpose or free of errors. You use it at your own risk. The author accepts no liability for any loss or damage arising from its use.</p>
+  <p><strong>Disclaimer:</strong> Highlight Finder is provided free of charge, "as is", without warranty of any kind, express or implied. That includes any warranty that it is fit for a particular purpose or free of errors. You use it at your own risk. It may miss or mark the wrong place, so don't rely on it where a mistake could cause injury or serious loss. To the fullest extent the law allows, the author accepts no liability for any loss or damage arising from its use. Nothing here excludes liability that can't legally be excluded. See the <a href="https://github.com/bthorton/cursor_finder/blob/HEAD/LICENSE">MIT License</a>.</p>
 </div>
 
 <nav class="toc" aria-labelledby="toc-heading">
@@ -466,8 +466,7 @@
   <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Allowed</th><th scope="col">What it does</th></tr></thead>
   <tbody>
     <tr><td><code>ShowMethodTooltip</code></td><td><code>false</code></td><td><code>true</code> or <code>false</code></td><td><code>true</code> shows a small note saying how the match was found. Useful for troubleshooting. Can also be switched from the tray menu.</td></tr>
-    <tr><td><code>DebugLog</code></td><td><code>false</code></td><td><code>true</code> or <code>false</code></td><td><code>true</code> writes a record of each double-tap to <code>LogFile</code>: right Shift presses, the window's program and title, and what each method found. It never records what you type. The log starts afresh when it reaches about 1 MB. Can also be switched from the tray menu.</td></tr>
-    <tr><td><code>LogFile</code></td><td>Your Temp folder</td><td>A file path</td><td>Where the debug log is written: <code>HighlightFinder_log.txt</code> in your own Temp folder, which other users of the PC can't read.</td></tr>
+    <tr><td><code>DebugLog</code></td><td><code>false</code></td><td><code>true</code> or <code>false</code></td><td><code>true</code> writes a record of each double-tap to a debug log: right Shift presses, the window's program and title, and what each method found. It never records what you type. The log is <code>HighlightFinder_log.txt</code> in your own Temp folder, which other users of the PC can't read. It starts afresh when it reaches about 1 MB. Can also be switched from the tray menu.</td></tr>
     <tr><td><code>AppResponseTimeout</code></td><td><code>1000</code></td><td>200–10000 ms</td><td>How long to wait for a program to answer before giving up, so a frozen program can't freeze Highlight Finder.</td></tr>
     <tr><td><code>AllowRunAsAdmin</code></td><td><code>false</code></td><td><code>true</code> or <code>false</code></td><td>Leave as <code>false</code>. If Highlight Finder is started as administrator, it asks whether to close.</td></tr>
   </tbody>
@@ -489,7 +488,7 @@
   <dt><strong>Show which method found the match</strong></dt>
   <dd>Ticks on or off. When ticked, a small note appears below the ring after each double-tap, saying how the match was found, e.g. "Match found via: Highlight colour". It lasts until the script is reloaded. To keep it on permanently, set <code>ShowMethodTooltip := true</code> in the settings.</dd>
   <dt><strong>Write a debug log</strong></dt>
-  <dd>Ticks on or off. When ticked, Highlight Finder records each double-tap in the debug log (see <code>DebugLog</code> above). Useful when reporting a problem. It lasts until the script is reloaded.</dd>
+  <dd>Ticks on or off. When ticked, Highlight Finder records each double-tap in the debug log (see <code>DebugLog</code> above). Useful when reporting a problem. It lasts until the script is reloaded. The log includes window titles, which can show document names or email subjects. Check it and remove anything private before sharing it.</dd>
   <dt><strong>Open the debug log</strong></dt>
   <dd>Opens the debug log in Notepad, if there is one.</dd>
 </dl>
@@ -559,7 +558,7 @@
 </details>
 <details>
   <summary>Reporting a problem</summary>
-  <p>Right-click the tray icon and tick <strong>Write a debug log</strong>, repeat what went wrong, then choose <strong>Open the debug log</strong>. The log shows which methods were tried and what each found, which helps track the problem down.</p>
+  <p>Right-click the tray icon and tick <strong>Write a debug log</strong>, repeat what went wrong, then choose <strong>Open the debug log</strong>. The log shows which methods were tried and what each found, which helps track the problem down. The log includes window titles, which can show document names or email subjects. Check it and remove anything private before sharing it.</p>
 </details>
 
 <!-- ===================================================================== -->
@@ -588,13 +587,7 @@
 </ol>
 
 <h3>How to fix it</h3>
-<p><strong>Easiest:</strong> move the whole folder into your Documents folder. If you set up a Startup shortcut, update its <strong>Target</strong> to the new location (see <a href="#install">Step 3</a>).</p>
-<p><strong>Or</strong> keep the folder where it is and make it changeable only by you. You don't need administrator rights for folders you created yourself. Press <kbd>Windows</kbd>, type <em>Terminal</em>, press <kbd>Enter</kbd>, and run this, replacing the folder path with your own:</p>
-<pre><code>icacls "C:\Documents\Cursor_Finder" /inheritance:r /grant:r "${env:USERNAME}:(OI)(CI)F" "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)RX" "*S-1-5-32-545:(OI)(CI)RX"</code></pre>
-<p>This gives you full control, keeps full access for Windows itself (needed for backups and virus scans), and lets every other account, including other administrator accounts, read and run the files but not change them. Check the result with the steps above.</p>
-<div class="note">
-  <p>Any administrator account can still take ownership of a folder and give itself access back; Windows always allows that. This protects against changes from other people's accounts, but not from someone deliberately overriding it with an administrator account.</p>
-</div>
+<p>Move the whole folder into your Documents folder. If you set up a Startup shortcut, update its <strong>Target</strong> to the new location (see <a href="#install">Step 3</a>).</p>
 
 </main>
 </body>

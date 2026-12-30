@@ -3,6 +3,10 @@
 ;  HighlightFinder.ahk  -  ring the CURRENT search match (Find / Ctrl+F)
 ;==============================================================================
 ;
+;  Copyright (c) 2026 Ben Horton. MIT License (see the LICENSE file).
+;  Provided "as is", without warranty of any kind. Use at your own risk.
+;  https://github.com/bthorton/cursor_finder
+;
 ;  WHAT IT DOES
 ;    After searching with Find (Ctrl+F) in a web browser or LibreOffice Writer,
 ;    double-tap the RIGHT Shift key. A ring appears around the current match
@@ -131,17 +135,21 @@ BeepFrequency     := 800        ; Simple beep (used if the sound file is missing
 BeepDuration      := 200        ;   pitch in Hz and length in milliseconds.
 
 ShowMethodTooltip := false      ; true = show which method found the match.
-DebugLog          := false      ; true = write what happens on each double-tap to LogFile
+DebugLog          := false      ; true = write what happens on each double-tap to
+                                ;   HighlightFinder_log.txt in your Temp folder
                                 ;   (tray menu > "Open the debug log"). Normally false.
                                 ;   Right Shift presses are logged, never what you type; the
                                 ;   log starts afresh when it reaches about 1 MB.
-LogFile           := A_Temp "\HighlightFinder_log.txt"
 
 AllowRunAsAdmin   := false      ; false = if started as administrator, ask whether to
                                 ;   carry on and close if you say No. Leave false.
 AppResponseTimeout := 1000      ; Milliseconds to wait for a program to answer before
                                 ;   giving up (so a frozen program can't freeze this).
 ;============================ END OF SETTINGS =================================
+
+; The debug log. Not a setting: Dbg() deletes this file when it gets too big, so
+; it must never point at any other file.
+LogFile := A_Temp "\HighlightFinder_log.txt"
 
 ; Replace any missing / out-of-range settings with safe values (tells you if so).
 ValidateSettings()
